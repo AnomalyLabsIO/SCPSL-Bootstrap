@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SCPSL.ML.Bootstrap", "SCPSL.ML.Bootstrap\SCPSL.ML.Bootstrap.csproj", "{18BC68BA-ABD2-41F1-A675-11A6C280DAED}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SCPSL.BIE.Bootstrap", "SCPSL.BIE.Bootstrap\SCPSL.BIE.Bootstrap.csproj", "{AA3960B5-EB92-434D-91E0-5D6E04FA269C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{18BC68BA-ABD2-41F1-A675-11A6C280DAED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{18BC68BA-ABD2-41F1-A675-11A6C280DAED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{18BC68BA-ABD2-41F1-A675-11A6C280DAED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{18BC68BA-ABD2-41F1-A675-11A6C280DAED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AA3960B5-EB92-434D-91E0-5D6E04FA269C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AA3960B5-EB92-434D-91E0-5D6E04FA269C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AA3960B5-EB92-434D-91E0-5D6E04FA269C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AA3960B5-EB92-434D-91E0-5D6E04FA269C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

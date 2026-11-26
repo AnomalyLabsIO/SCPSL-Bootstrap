@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CompatibilityDirectory>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', '$(Configuration)', '$(TargetFramework)', 'bootstrap-inputs'))</CompatibilityDirectory>
+    <ReferenceScript>$(ModLaunchRoot)/scripts/extract-melonloader-references.ps1</ReferenceScript>
+    <MelonArchive>$(ModLaunchRoot)/vendor/MelonLoader/MelonLoader-0.7.4.2673.x64.zip</MelonArchive>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/ModdedStatus.cs" Link="Shared/ModdedStatus.cs" />
+    <Reference Include="MelonLoader" HintPath="$(CompatibilityDirectory)/MelonLoader.dll" Private="false" />
+    <Reference Include="AssetsTools.NET" HintPath="$(CompatibilityDirectory)/AssetsTools.NET.dll" Private="false" />
+    <EmbeddedResource Include="../Shared/PlayerSettings.6000.4.11f1.tpk"
+                      Link="Shared/PlayerSettings.6000.4.11f1.tpk"
+                      LogicalName="SCPSL.ML.Bootstrap.PlayerSettings.6000.4.11f1.tpk" />
+  </ItemGroup>
+  <Target Name="PrepareBootstrapInputs" BeforeTargets="ResolveAssemblyReferences;PrepareResources"
+          Inputs="$(ReferenceScript);$(MelonArchive)"
+          Outputs="$(CompatibilityDirectory)/MelonLoader.dll;$(CompatibilityDirectory)/AssetsTools.NET.dll">
+    <Exec Command="pwsh -NoProfile -File &quot;$(ReferenceScript)&quot; -StockArchive &quot;$(MelonArchive)&quot; -WorkDirectory &quot;$(CompatibilityDirectory)&quot;" />
+  </Target>
+</Project>
