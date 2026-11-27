@@ -2,7 +2,7 @@
 Apply framework specific, runtime patches to SCP:SL when using MelonLoader or BepInEx.
 
 - Target Game Version: `15.0.0 private-beta (Megapatch III)` [Game](https://store.steampowered.com/app/700330/SCP_Secret_Laboratory/) (Branch: `private-beta`, free access)
-- MelonLoader Version: `0.7.4-ci.2673` [GitHub CI](https://github.com/LavaGang/MelonLoader/actions/runs/44177860575/artifacts/14371017586) (Requires GitHub account)
+- MelonLoader Version: `0.7.4-ci.2677` [Source revision](https://github.com/LavaGang/MelonLoader/commit/0edd97318294298d4540a559634129cc1af2e810)
 - BepInEx Version: `6.0.0-be.793` [Bleeding Edge](https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip)
 - SCPSL-ModPatch Version: `3.1.0` [Releases](https://github.com/AnomalyLabsIO/SCPSL-ModPatch/releases/tag/v3.1.0)
 

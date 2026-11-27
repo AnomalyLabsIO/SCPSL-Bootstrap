@@ -5,6 +5,12 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <RestoreAdditionalProjectSources Condition="'$(BepInExCorePath)' == ''">$(RestoreAdditionalProjectSources);https://nuget.bepinex.dev/v3/index.json</RestoreAdditionalProjectSources>
   </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
   <ItemGroup Condition="'$(BepInExCorePath)' == ''">
     <PackageReference Include="BepInEx.Preloader.Core" Version="[6.0.0-be.793]" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
@@ -14,7 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Shared/ModdedStatus.cs" Link="ModdedStatus.cs" />
-    <EmbeddedResource Include="$(ModLaunchRoot)/vendor/Il2CppInterop/Il2CppInterop.Generator.dll"
+    <EmbeddedResource Include="../vendor/Il2CppInterop/Il2CppInterop.Generator.dll"
                       LogicalName="SCPSL.BIE.Bootstrap.Il2CppInterop.Generator.dll" />
   </ItemGroup>
 </Project>

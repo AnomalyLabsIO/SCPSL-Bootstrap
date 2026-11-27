@@ -11,9 +11,10 @@ namespace SCPSL.ML.Bootstrap;
 
 internal static unsafe class ShutdownRepair
 {
-    // Stock MelonLoader 0.7.4.2673 win-x64. The RVAs identify its NativeAOT
-    // thunk dispatcher, delegate entry and ConsoleHandler.HookCloseHandle.
-    private const string BootstrapSha256 = "CAFCA9BBD0EAF75FD35009524F6E5C9676E4C6A10C7FB1A908B09A55D3592E26";
+    // Stock MelonLoader 0.7.4.2673 and 0.7.4.2677 win-x64 share these NativeAOT
+    // RVAs and code signatures for the thunk dispatcher, delegate entry and close hook.
+    private const string BootstrapSha256 = "09F02200AAF2C871C3C4B66D134A1D545E68DD68716B20A1CCF61674AA301981";
+    private const string PreviousBootstrapSha256 = "CAFCA9BBD0EAF75FD35009524F6E5C9676E4C6A10C7FB1A908B09A55D3592E26";
     private const int ThunkDispatchRva = 0x365C70;
     private const int CloseHandleDelegateRva = 0x2CF5C0;
     private const int CloseHandleHookRva = 0x6DC0;
@@ -152,7 +153,8 @@ internal static unsafe class ShutdownRepair
 
         using var file = File.OpenRead(bootstrapPath);
         using var sha256 = SHA256.Create();
-        return Convert.ToHexString(sha256.ComputeHash(file)) == BootstrapSha256;
+        string hash = Convert.ToHexString(sha256.ComputeHash(file));
+        return hash is BootstrapSha256 or PreviousBootstrapSha256;
     }
 
     private static bool RestoreImport(nint slot, nint expected, nint original)

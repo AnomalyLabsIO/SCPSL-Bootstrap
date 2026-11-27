@@ -1,9 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <CompatibilityDirectory>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', '$(Configuration)', '$(TargetFramework)', 'bootstrap-inputs'))</CompatibilityDirectory>
-    <ReferenceScript>$(ModLaunchRoot)/scripts/extract-melonloader-references.ps1</ReferenceScript>
-    <MelonArchive>$(ModLaunchRoot)/vendor/MelonLoader/MelonLoader-0.7.4.2673.x64.zip</MelonArchive>
+    <MelonBuild>0.7.4.2677</MelonBuild>
+    <MelonArchive>$(MSBuildProjectDirectory)/../vendor/MelonLoader/MelonLoader-$(MelonBuild).x64.zip</MelonArchive>
+    <CompatibilityDirectory>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', '$(Configuration)', '$(TargetFramework)', 'bootstrap-inputs', '$(MelonBuild)'))</CompatibilityDirectory>
+    <ReferenceScript>$(MSBuildProjectDirectory)/../scripts/extract-melonloader-references.ps1</ReferenceScript>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/ModdedStatus.cs" Link="Shared/ModdedStatus.cs" />

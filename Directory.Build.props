@@ -12,6 +12,5 @@
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <Deterministic>true</Deterministic>
     <DefaultItemExcludes>$(DefaultItemExcludes);obj/**</DefaultItemExcludes>
-    <ModLaunchRoot Condition="'$(ModLaunchRoot)' == ''">$(MSBuildThisFileDirectory)../SCPSL-ModLaunch</ModLaunchRoot>
   </PropertyGroup>
 </Project>
