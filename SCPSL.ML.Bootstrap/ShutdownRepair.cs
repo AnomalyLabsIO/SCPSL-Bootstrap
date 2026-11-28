@@ -2,6 +2,7 @@ using System;
 using System.Buffers.Binary;
 using System.ComponentModel;
 using System.IO;
+using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -11,10 +12,13 @@ namespace SCPSL.ML.Bootstrap;
 
 internal static unsafe class ShutdownRepair
 {
-    // Stock MelonLoader 0.7.4.2673 and 0.7.4.2677 win-x64 share these NativeAOT
-    // RVAs and code signatures for the thunk dispatcher, delegate entry and close hook.
-    private const string BootstrapSha256 = "09F02200AAF2C871C3C4B66D134A1D545E68DD68716B20A1CCF61674AA301981";
-    private const string PreviousBootstrapSha256 = "CAFCA9BBD0EAF75FD35009524F6E5C9676E4C6A10C7FB1A908B09A55D3592E26";
+    // Win-x64 NativeAOT .text identities, excluding file alignment padding.
+    // Stock 2677 and 2680 share the same native code and all three hook RVAs.
+    private const int NativeCodeRva = 0x1000;
+    private const int NativeCodeSize2673 = 0x3C0D78;
+    private const int NativeCodeSize2677 = 0x3C0E28;
+    private const string NativeCodeSha2562673 = "58971D0C48860C3CECE632E7A17C485C78DD99D60C6E27D0BC129335481858F2";
+    private const string NativeCodeSha2562677 = "112B96CD8FA78E8D6F4B4B44B6C9B8A2E52BF6E552DA59773DB83D84BB600AE4";
     private const int ThunkDispatchRva = 0x365C70;
     private const int CloseHandleDelegateRva = 0x2CF5C0;
     private const int CloseHandleHookRva = 0x6DC0;
@@ -152,9 +156,53 @@ internal static unsafe class ShutdownRepair
             return false;
 
         using var file = File.OpenRead(bootstrapPath);
-        using var sha256 = SHA256.Create();
-        string hash = Convert.ToHexString(sha256.ComputeHash(file));
-        return hash is BootstrapSha256 or PreviousBootstrapSha256;
+        return HasSupportedNativeCode(file);
+    }
+
+    private static bool HasSupportedNativeCode(Stream file)
+    {
+        // NativeAOT also populates per-process stubs in executable pages. Use
+        // the file for the full section identity and verify the live hook above.
+        try
+        {
+            using var pe = new PEReader(file, PEStreamOptions.LeaveOpen);
+            var headers = pe.PEHeaders;
+            if (headers.CoffHeader.Machine != Machine.Amd64 || headers.PEHeader?.Magic != PEMagic.PE32Plus ||
+                !headers.IsDll || headers.CorHeader != null)
+                return false;
+
+            SectionHeader? text = null;
+            foreach (var section in headers.SectionHeaders)
+            {
+                if ((section.SectionCharacteristics & SectionCharacteristics.MemExecute) == 0)
+                    continue;
+                const SectionCharacteristics required = SectionCharacteristics.ContainsCode | SectionCharacteristics.MemRead;
+                if (text.HasValue || section.Name != ".text" || section.VirtualAddress != NativeCodeRva ||
+                    (section.SectionCharacteristics & (required | SectionCharacteristics.MemWrite)) != required)
+                    return false;
+                text = section;
+            }
+            if (text is not { } codeSection || codeSection.SizeOfRawData < codeSection.VirtualSize ||
+                codeSection.PointerToRawData < 0 || (long)codeSection.PointerToRawData + codeSection.SizeOfRawData > file.Length)
+                return false;
+
+            string? expected = codeSection.VirtualSize switch
+            {
+                NativeCodeSize2673 => NativeCodeSha2562673,
+                NativeCodeSize2677 => NativeCodeSha2562677,
+                _ => null
+            };
+            if (expected == null)
+                return false;
+
+            var code = pe.GetSectionData(NativeCodeRva);
+            return code.Length == codeSection.VirtualSize &&
+                Convert.ToHexString(SHA256.HashData(code.GetContent().AsSpan())) == expected;
+        }
+        catch (BadImageFormatException)
+        {
+            return false;
+        }
     }
 
     private static bool RestoreImport(nint slot, nint expected, nint original)
